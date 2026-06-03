@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signature Verification System</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#001F54,#0077FF,#87CEEB);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.card{
+    width:100%;
+    max-width:700px;
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    color:#0077FF;
+    margin-bottom:25px;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    margin-bottom:8px;
+    font-weight:bold;
+}
+
+input[type=file]{
+    width:100%;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+
+button{
+    width:100%;
+    margin-top:20px;
+    padding:14px;
+    border:none;
+    border-radius:8px;
+    background:#0077FF;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#005fd1;
+}
+
+.result{
+    margin-top:20px;
+    padding:15px;
+    background:#f0f6ff;
+    border-radius:10px;
+    text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <h1>🖊 Signature Verification System</h1>
+
+    <label>Reference Signature</label>
+    <input type="file" id="referenceSignature">
+
+    <label>Test Signature</label>
+    <input type="file" id="testSignature">
+
+    <button onclick="verifySignature()">
+        Verify Signature
+    </button>
+
+    <div class="result" id="signatureResult">
+        Upload two signatures and click Verify.
+    </div>
+
+</div>
+
+<script>
+
+async function verifySignature(){
+
+    let reference =
+    document.getElementById("referenceSignature").files[0];
+
+    let test =
+    document.getElementById("testSignature").files[0];
+
+    if(!reference || !test){
+        alert("Please upload both signatures.");
+        return;
+    }
+
+    let formData = new FormData();
+
+    formData.append("reference", reference);
+    formData.append("test", test);
+
+    let response = await fetch("/verify_signature",{
+        method:"POST",
+        body:formData
+    });
+
+    let data = await response.json();
+
+    document.getElementById("signatureResult").innerHTML =
+    `
+    <h3>Verification Result</h3>
+    <br>
+    <b>Match Score:</b> ${data.match_score}%<br><br>
+    <b>Status:</b> ${data.status}
+    `;
+}
+
+</script>
+
+</body>
+</html>
